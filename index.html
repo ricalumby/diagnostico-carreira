@@ -1309,10 +1309,10 @@ function downloadPDF() {
     <div style="background:linear-gradient(135deg,#1A3560,#2E5FAA);border-radius:10px;padding:16px 20px;margin-bottom:16px;text-align:center">
       <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,0.6);margin-bottom:6px">Próximos Passos</div>
       <div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:6px">Você vai continuar tentando sozinho — ou acelerar com o método certo?</div>
-      <div style="font-size:10px;color:rgba(255,255,255,0.8);line-height:1.5;margin-bottom:12px">O <strong>Método EPICO</strong> cobre as 5 dimensões deste diagnóstico com método e estrutura.<br>A <strong>Mentoria Vértice</strong> oferece acompanhamento individual por 4 meses.</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.8);line-height:1.5;margin-bottom:12px">O <strong>Método EPICO</strong> cobre as 5 dimensões deste diagnóstico com método e estrutura.<br>A <strong>Mentoria Vértice</strong> oferece acompanhamento individual por 5 meses.</div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <div style="background:#C85A00;color:#fff;padding:8px 18px;border-radius:6px;font-size:10px;font-weight:700">🚀 Método EPICO → ricardocalumby.com.br/metodoepico</div>
-        <div style="background:rgba(255,255,255,0.15);color:#fff;padding:8px 18px;border-radius:6px;font-size:10px;font-weight:700;border:1px solid rgba(255,255,255,0.3)">🎯 Mentoria Vértice → ricardocalumby.com.br/paginamentoria</div>
+        <a href="https://ricardocalumby.com.br/metodoepico" style="background:#C85A00;color:#fff;padding:8px 18px;border-radius:6px;font-size:10px;font-weight:700;text-decoration:none;display:inline-block">🚀 Método EPICO — acesse aqui</a>
+        <a href="https://ricardocalumby.com.br/paginamentoria" style="background:rgba(255,255,255,0.15);color:#fff;padding:8px 18px;border-radius:6px;font-size:10px;font-weight:700;border:1px solid rgba(255,255,255,0.3);text-decoration:none;display:inline-block">🎯 Mentoria Vértice — acesse aqui</a>
       </div>
     </div>
 
@@ -1369,6 +1369,22 @@ function downloadPDF() {
       yPos += pageHeightPx;
       pageCount++;
     }
+
+    // Add clickable link annotations on last page for both products
+    // Since we can't know exact pixel positions after html2canvas scaling,
+    // we add a clean final section with text links
+    const totalPages = pdf.getNumberOfPages();
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    
+    // Add link annotations — approximate position of CTA buttons
+    // These cover the bottom area of the last page where CTA appears
+    pdf.setPage(totalPages);
+    
+    // EPICO link annotation (left button area, approximate)
+    pdf.link(10, ph-35, (pw/2)-15, 18, { url: "https://ricardocalumby.com.br/metodoepico" });
+    // Mentoria Vértice link annotation (right button area, approximate)  
+    pdf.link((pw/2)+5, ph-35, (pw/2)-15, 18, { url: "https://ricardocalumby.com.br/paginamentoria" });
 
     const safeName = fn2.replace(/[^a-zA-Z0-9\u00C0-\u024F\s]/g,"").trim().replace(/\s+/g,"_");
     pdf.save(`Diagnostico_Carreira_${safeName}.pdf`);
