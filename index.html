@@ -1044,7 +1044,7 @@ function renderResults() {
     +'</div></div>'
 
     +'<div class="spwrap">'
-    +'<canvas id="radar" width="300" height="300" style="max-width:300px;max-height:300px"></canvas>'
+    +'<canvas id="radar" style="width:100%;max-width:340px;display:block;margin:0 auto"></canvas>'
     +'</div>'
 
     +'<div class="dgrid">'+dimCards+'</div>'
@@ -1095,11 +1095,17 @@ function renderResults() {
         ]
       },
       options: {
-        responsive:false,
+        responsive:true,
+        maintainAspectRatio:true,
+        layout:{ padding:{ top:16, bottom:16, left:16, right:16 } },
         scales:{ r:{ min:0, max:5,
           ticks:{ stepSize:1, color:"#AAAACC", font:{size:10}, backdropColor:"transparent" },
           grid:{color:"rgba(0,0,0,0.07)"}, angleLines:{color:"rgba(0,0,0,0.07)"},
-          pointLabels:{color:"#6666AA", font:{size:11}}
+          pointLabels:{
+            color:"#6666AA",
+            font:{size:11, weight:"600"},
+            padding:12
+          }
         }},
         plugins:{ legend:{display:false},
           tooltip:{callbacks:{label: function(c){ return "Nota: "+c.raw.toFixed(1)+" / 5"; }}}
@@ -1181,8 +1187,11 @@ function downloadPDF() {
     var MAX = 5;
     var labels = ['Clareza','Visibilidade','Comunicação','Rede','Mentalidade'];
     var colors = ['#1E3F7A','#0F6B6B','#7A3800','#5A1A6B','#1A6B3A'];
-    var cx=300, cy=300, R=240, N=labels.length;
-    var out='<svg width="600" height="600" xmlns="http://www.w3.org/2000/svg">';
+    // Larger SVG with more padding so labels never get clipped
+    var W=760, H=760, cx=380, cy=380, R=240, N=labels.length;
+    var out='<svg width="760" height="760" xmlns="http://www.w3.org/2000/svg">';
+    // Background
+    out+='<rect width="760" height="760" fill="#ffffff"/>';
     // Grid rings
     for(var r=1;r<=5;r++){
       var pts=[];
@@ -1190,12 +1199,12 @@ function downloadPDF() {
         var ang=(Math.PI*2*j/N)-Math.PI/2;
         pts.push((cx+R*r/5*Math.cos(ang)).toFixed(1)+','+(cy+R*r/5*Math.sin(ang)).toFixed(1));
       }
-      out+='<polygon points="'+pts.join(' ')+'" fill="none" stroke="#dde3f0" stroke-width="1"/>';
+      out+='<polygon points="'+pts.join(' ')+'" fill="none" stroke="#dde3f0" stroke-width="1.5"/>';
     }
     // Axes
     for(var j=0;j<N;j++){
       var ang=(Math.PI*2*j/N)-Math.PI/2;
-      out+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(ang)).toFixed(1)+'" y2="'+(cy+R*Math.sin(ang)).toFixed(1)+'" stroke="#dde3f0" stroke-width="1"/>';
+      out+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(ang)).toFixed(1)+'" y2="'+(cy+R*Math.sin(ang)).toFixed(1)+'" stroke="#dde3f0" stroke-width="1.5"/>';
     }
     // Data polygon
     var dpts=[];
@@ -1204,18 +1213,18 @@ function downloadPDF() {
       var r=S[j]/5;
       dpts.push((cx+R*r*Math.cos(ang)).toFixed(1)+','+(cy+R*r*Math.sin(ang)).toFixed(1));
     }
-    out+='<polygon points="'+dpts.join(' ')+'" fill="rgba(30,63,122,0.15)" stroke="#1E3F7A" stroke-width="2.5"/>';
-    // Dots and labels
+    out+='<polygon points="'+dpts.join(' ')+'" fill="rgba(30,63,122,0.12)" stroke="#1E3F7A" stroke-width="2.5"/>';
+    // Dots and labels — label distance increased to 290 (R+50) for breathing room
     for(var j=0;j<N;j++){
       var ang=(Math.PI*2*j/N)-Math.PI/2;
       var r=S[j]/5;
       var px=(cx+R*r*Math.cos(ang)).toFixed(1);
       var py=(cy+R*r*Math.sin(ang)).toFixed(1);
-      out+='<circle cx="'+px+'" cy="'+py+'" r="5" fill="'+colors[j]+'"/>';
-      var lx=(cx+(R+32)*Math.cos(ang)).toFixed(1);
-      var ly=(cy+(R+32)*Math.sin(ang)).toFixed(1);
-      out+='<text x="'+lx+'" y="'+ly+'" text-anchor="middle" dominant-baseline="middle" font-size="18" font-family="Arial" fill="'+colors[j]+'" font-weight="700">'+labels[j]+'</text>';
-      out+='<text x="'+lx+'" y="'+(parseFloat(ly)+22).toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="16" font-family="Arial" fill="#555">'+S[j].toFixed(1)+'</text>';
+      out+='<circle cx="'+px+'" cy="'+py+'" r="6" fill="'+colors[j]+'"/>';
+      var lx=(cx+(R+52)*Math.cos(ang)).toFixed(1);
+      var ly=(cy+(R+52)*Math.sin(ang)).toFixed(1);
+      out+='<text x="'+lx+'" y="'+(parseFloat(ly)-10).toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="20" font-family="Arial,sans-serif" fill="'+colors[j]+'" font-weight="700">'+labels[j]+'</text>';
+      out+='<text x="'+lx+'" y="'+(parseFloat(ly)+16).toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="17" font-family="Arial,sans-serif" fill="#666">'+S[j].toFixed(1)+'</text>';
     }
     out+='</svg>';
     return out;
